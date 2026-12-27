@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 角色扮演｜創作者設定與專屬模式調校指南</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================
+       暖紙編輯視覺系統（與玩家指南統一風格，零懸浮列）
+    ========================================================= */
+    :root {
+      --bg-page: #f7f4ee;
+      --bg-card: #fffdf9;
+      --bg-tint: #faf7f0;
+      --ink-main: #26231f;
+      --ink-muted: #6b645c;
+      --border-paper: #e5dfd4;
+      --border-soft: #efe9de;
+
+      /* 主暖陶色 */
+      --terra: #b54a36;
+      --terra-hover: #973b29;
+      --terra-bg: #fdf5f3;
+      --terra-border: #ead0c9;
+
+      /* 排查比對輔助色 */
+      --bad-text: #9f1239;
+      --bad-bg: #fff1f2;
+      --bad-border: #fecdd3;
+      --good-text: #0f6b64;
+      --good-bg: #f0fdfa;
+      --good-border: #b2dfdb;
+
+      /* 四色語意標記（分頁二） */
+      --ev-bg: #e0f2f1;
+      --ev-text: #0f6b64;
+      --ev-border: #b2dfdb;
+
+      --card-bg: #ede9fe;
+      --card-text: #5b21b6;
+      --card-border: #d8b4fe;
+
+      --eg-bg: #fef3c7;
+      --eg-text: #92400e;
+      --eg-border: #fcd34d;
+
+      --diff-bg: #ffe4e6;
+      --diff-text: #9f1239;
+      --diff-border: #fda4af;
+
+      --font-sans: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-soft: 0 3px 14px rgba(38, 35, 31, 0.045);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--ink-main);
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+      padding: 28px 18px 64px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    /* =========================================================
+       靜態頁首與雙分頁切換列（完全無 fixed / sticky）
+    ========================================================= */
+    .page-header {
+      text-align: center;
+      padding-bottom: 22px;
+      margin-bottom: 22px;
+      border-bottom: 1.5px solid var(--border-paper);
+    }
+
+    .kicker {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--terra);
+      background-color: var(--terra-bg);
+      border: 1px solid var(--terra-border);
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .page-title {
+      font-size: clamp(22px, 4.2vw, 30px);
+      font-weight: 900;
+      color: var(--ink-main);
+      line-height: 1.32;
+      margin-bottom: 8px;
+    }
+
+    .page-subtitle {
+      font-size: 14.5px;
+      color: var(--ink-muted);
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    /* 靜態雙分頁切換列 */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background-color: var(--bg-tint);
+      border: 1px solid var(--border-paper);
+      border-radius: var(--radius-md);
+      padding: 6px;
+      margin-bottom: 28px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 11px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink-main);
+      background-color: rgba(255, 253, 249, 0.7);
+    }
+
+    .tab-btn.active {
+      background-color: var(--bg-card);
+      color: var(--terra);
+      border-color: var(--terra-border);
+      box-shadow: 0 2px 8px rgba(38, 35, 31, 0.06);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* =========================================================
+       章節標題
+    ========================================================= */
+    .guide-section {
+      margin-bottom: 38px;
+    }
+
+    .guide-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-paper);
+    }
+
+    .section-num {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--terra);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--ink-main);
+      line-height: 1.38;
+    }
+
+    /* =========================================================
+       TAB 1｜01 今昔差異
+    ========================================================= */
+    .diff-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .diff-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-paper);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .diff-card.now {
+      border-color: var(--terra-border);
+      background: linear-gradient(180deg, #fffdf9 0%, #fdf7f5 100%);
+    }
+
+    .diff-badge {
+      align-self: flex-start;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 12px;
+      border-radius: 999px;
+    }
+
+    .diff-card.past .diff-badge {
+      background-color: var(--bg-tint);
+      color: var(--ink-muted);
+      border: 1px solid var(--border-paper);
+    }
+
+    .diff-card.now .diff-badge {
+      background-color: var(--terra);
+      color: #ffffff;
+    }
+
+    .diff-text {
+      font-size: 14px;
+      color: var(--ink-main);
+      line-height: 1.75;
+    }
+
+    /* =========================================================
+       TAB 1｜02 專屬模式配套調整（無複製按鈕於 3、4）
+    ========================================================= */
+    .card-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .guide-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-paper);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .guide-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .guide-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background-color: var(--terra);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .guide-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink-main);
+      line-height: 1.4;
+    }
+
+    .guide-desc {
+      font-size: 14px;
+      color: var(--ink-muted);
+      line-height: 1.75;
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-left: 4px;
+    }
+
+    .bullet-list li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 14px;
+      color: var(--ink-main);
+      line-height: 1.72;
+    }
+
+    .bullet-list li::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      color: var(--terra);
+      font-weight: 900;
+    }
+
+    .callout-warm {
+      background-color: var(--terra-bg);
+      border: 1px solid var(--terra-border);
+      border-left: 4px solid var(--terra);
+      border-radius: var(--radius-sm);
+      padding: 12px 15px;
+      font-size: 13.5px;
+      color: var(--ink-main);
+      line-height: 1.72;
+    }
+
+    .callout-warm strong {
+      color: var(--terra);
+    }
+
+    .tint-box {
+      background-color: var(--bg-tint);
+      border: 1px solid var(--border-paper);
+      border-radius: var(--radius-sm);
+      padding: 13px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ref-row {
+      font-size: 13.8px;
+      color: var(--ink-main);
+      line-height: 1.7;
+    }
+
+    .ref-label {
+      font-weight: 700;
+      color: var(--terra);
+      margin-right: 4px;
+    }
+
+    .mono-inline {
+      font-family: var(--font-mono);
+      font-size: 12.6px;
+      color: var(--ink-main);
+    }
+
+    .en-display {
+      background-color: var(--bg-tint);
+      border: 1px solid var(--border-paper);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.78;
+      color: var(--ink-main);
+      word-break: break-word;
+    }
+
+    .zh-card-map {
+      background-color: var(--bg-tint);
+      border: 1px solid var(--border-paper);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .zh-card-map-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--terra);
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--border-paper);
+    }
+
+    .zh-map-item {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      line-height: 1.68;
+    }
+
+    .zh-map-head {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--card-text);
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 1px 8px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+
+    /* =========================================================
+       TAB 1｜03 大陸用語／古風歪樓排查
+    ========================================================= */
+    .sec-intro {
+      font-size: 14px;
+      color: var(--ink-muted);
+      line-height: 1.75;
+      margin-bottom: 18px;
+    }
+
+    .sub-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--ink-main);
+      margin-bottom: 12px;
+    }
+
+    .sub-heading::before {
+      content: '';
+      width: 4px;
+      height: 16px;
+      border-radius: 2px;
+      background-color: var(--terra);
+      flex-shrink: 0;
+    }
+
+    .ba-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .ba-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-paper);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .ba-card.before { border-color: var(--bad-border); }
+    .ba-card.after { border-color: var(--good-border); }
+
+    .ba-head {
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .ba-card.before .ba-head {
+      background-color: var(--bad-bg);
+      color: var(--bad-text);
+      border-bottom: 1px solid var(--bad-border);
+    }
+
+    .ba-card.after .ba-head {
+      background-color: var(--good-bg);
+      color: var(--good-text);
+      border-bottom: 1px solid var(--good-border);
+    }
+
+    .ba-body {
+      padding: 13px 15px;
+      font-size: 14px;
+      color: var(--ink-main);
+      line-height: 1.75;
+    }
+
+    .mark-bad {
+      background-color: var(--bad-bg);
+      color: var(--bad-text);
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      text-decoration: underline wavy var(--bad-text);
+      text-underline-offset: 3px;
+    }
+
+    .mark-good {
+      background-color: var(--good-bg);
+      color: var(--good-text);
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--good-border);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-paper);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-soft);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    thead th {
+      background-color: var(--bg-tint);
+      color: var(--ink-main);
+      font-weight: 700;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border-paper);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-soft);
+      color: var(--ink-muted);
+      vertical-align: top;
+      line-height: 1.68;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .term-badge {
+      display: inline-block;
+      font-weight: 700;
+      color: var(--good-text);
+      background-color: var(--good-bg);
+      border: 1px solid var(--good-border);
+      padding: 3px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    /* =========================================================
+       TAB 2｜四色語意標記圖例與行內標籤
+    ========================================================= */
+    .legend-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-paper);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .legend-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px 18px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 12.8px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+
+    /* 四色語意標籤 */
+    .tag-event,
+    .tag-card,
+    .tag-eg {
+      display: inline;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .tag-event {
+      background-color: var(--ev-bg);
+      color: var(--ev-text);
+      border: 1px solid var(--ev-border);
+    }
+
+    .tag-card {
+      background-color: var(--card-bg);
+      color: var(--card-text);
+      border: 1px solid var(--card-border);
+    }
+
+    .tag-eg {
+      background-color: var(--eg-bg);
+      color: var(--eg-text);
+      border: 1px solid var(--eg-border);
+    }
+
+    .tag-diff {
+      background-color: var(--diff-bg);
+      color: var(--diff-text);
+      border-left: 3px solid var(--diff-border);
+      padding: 1px 6px;
+      border-radius: 0 5px 5px 0;
+      font-weight: 500;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    /* 巢狀於 .tag-diff 內的標籤維持清晰圓角徽章對比 */
+    .tag-diff .tag-event {
+      background-color: var(--ev-bg);
+      color: var(--ev-text);
+      border: 1px solid var(--ev-border);
+      padding: 0 5px;
+    }
+
+    .tag-diff .tag-card {
+      background-color: var(--card-bg);
+      color: var(--card-text);
+      border: 1px solid var(--card-border);
+      padding: 0 5px;
+    }
+
+    .tag-diff .tag-eg {
+      background-color: var(--eg-bg);
+      color: var(--eg-text);
+      border: 1px solid var(--eg-border);
+      padding: 0 5px;
+    }
+
+    /* =========================================================
+       TAB 2｜PART A 通用基底範本（預設 100% 英文 -> 展開 50%/50% 雙欄）
+    ========================================================= */
+    .part-head-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-paper);
+    }
+
+    .part-head-left {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .part-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toggle-zh-btn {
+      appearance: none;
+      border: 1px solid var(--terra);
+      background-color: var(--terra);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .toggle-zh-btn:hover {
+      background-color: var(--terra-hover);
+      border-color: var(--terra-hover);
+    }
+
+    .toggle-zh-btn.is-open {
+      background-color: var(--ink-main);
+      border-color: var(--ink-main);
+    }
+
+    .copy-btn {
+      appearance: none;
+      border: 1px solid var(--border-paper);
+      background-color: var(--bg-card);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--terra);
+      color: var(--terra);
+      background-color: var(--terra-bg);
+    }
+
+    .copy-btn.copied {
+      background-color: var(--good-text);
+      border-color: var(--good-text);
+      color: #ffffff;
+    }
+
+    .template-block {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-paper);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .template-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .template-block-head {
+      background-color: var(--bg-tint);
+      border-bottom: 1px solid var(--border-paper);
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .template-block-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--ink-main);
+    }
+
+    /* 雙欄表頭（僅展開時顯示） */
+    .col-header-row {
+      display: none;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      background-color: #f4efe6;
+      border-bottom: 1px solid var(--border-paper);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .template-block.show-zh .col-header-row {
+      display: grid;
+    }
+
+    .col-header-row > div {
+      padding: 7px 14px;
+    }
+
+    .col-header-row > div:first-child {
+      border-right: 1px solid var(--border-paper);
+    }
+
+    /* 預設：英文佔滿 100%，中文隱藏 */
+    .prompt-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .prompt-row:last-child {
+      border-bottom: none;
+    }
+
+    /* 展開翻譯狀態：全裝置（桌機／平板／手機）一律維持 50% / 50% 雙欄對照 */
+    .template-block.show-zh .prompt-row {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .prompt-en {
+      padding: 10px 15px;
+      font-family: var(--font-mono);
+      font-size: 12.4px;
+      line-height: 1.72;
+      color: var(--ink-main);
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .template-block.show-zh .prompt-en {
+      border-right: 1px solid var(--border-soft);
+    }
+
+    .prompt-zh {
+      display: none;
+      padding: 10px 15px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.72;
+      color: var(--ink-muted);
+      background-color: #fcfaf5;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .template-block.show-zh .prompt-zh {
+      display: block;
+    }
+
+    .prompt-heading {
+      font-weight: 700;
+      color: var(--ink-main);
+    }
+
+    /* =========================================================
+       TAB 2｜PART B 五大層級差異寫法
+    ========================================================= */
+    .layer-group {
+      margin-bottom: 28px;
+    }
+
+    .layer-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .layer-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .layer-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      background-color: var(--terra);
+      padding: 3px 10px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .layer-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink-main);
+      line-height: 1.4;
+    }
+
+    .layer-note {
+      background-color: var(--terra-bg);
+      border: 1px solid var(--terra-border);
+      border-left: 4px solid var(--terra);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--ink-main);
+      line-height: 1.68;
+      margin-bottom: 12px;
+    }
+
+    .layer-note strong {
+      color: var(--terra);
+    }
+
+    .var-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .var-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-paper);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .var-card-head {
+      padding: 10px 15px;
+      background-color: var(--bg-tint);
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .var-card-title {
+      font-size: 13.8px;
+      font-weight: 700;
+      color: var(--ink-main);
+      line-height: 1.4;
+    }
+
+    .var-card-body {
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .var-desc {
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.65;
+    }
+
+    .code-snippet {
+      font-family: var(--font-mono);
+      font-size: 12.3px;
+      line-height: 1.76;
+      color: var(--ink-main);
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    /* =========================================================
+       手機版響應式（<= 640px）
+       重要：PART A 展開翻譯時依然維持 50% / 50% 雙欄對照！
+    ========================================================= */
+    @media (max-width: 640px) {
+      body {
+        padding: 18px 12px 48px;
+      }
+
+      .tab-bar {
+        grid-template-columns: 1fr;
+      }
+
+      .tab-btn {
+        font-size: 13.5px;
+        padding: 10px 12px;
+      }
+
+      .diff-grid,
+      .ba-grid,
+      .legend-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .guide-card,
+      .diff-card,
+      .legend-card {
+        padding: 14px;
+      }
+
+      .section-title {
+        font-size: 17px;
+      }
+
+      /* 展開翻譯時在手機上仍嚴格維持 50% / 50% 雙欄，收緊內距與字級防溢位 */
+      .template-block.show-zh .col-header-row > div {
+        padding: 6px 8px;
+        font-size: 11px;
+      }
+
+      .template-block.show-zh .prompt-en,
+      .template-block.show-zh .prompt-zh {
+        padding: 6px 8px;
+        font-size: 11.5px;
+        line-height: 1.55;
+      }
+
+      .template-block.show-zh .tag-event,
+      .template-block.show-zh .tag-card,
+      .template-block.show-zh .tag-eg {
+        padding: 0 4px;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+
+    <!-- 靜態頁首 -->
+    <header class="page-header">
+      <span class="kicker">CREATOR TUNING GUIDE</span>
+      <h1 class="page-title">AI 角色扮演｜創作者設定與專屬模式調校指南</h1>
+      <p class="page-subtitle">後台字數對策、專屬提示詞結構與防歪樓用詞排查</p>
+    </header>
+
+    <!-- 靜態雙分頁切換列 -->
+    <div class="tab-bar" role="tablist" aria-label="指南分頁切換">
+      <button type="button" class="tab-btn active" id="tabBtn1" role="tab" aria-selected="true" aria-controls="panel1">
+        分頁一｜01–03 調校指南與用詞排查
+      </button>
+      <button type="button" class="tab-btn" id="tabBtn2" role="tab" aria-selected="false" aria-controls="panel2">
+        分頁二｜04 專屬模式拆解與差異寫法
+      </button>
+    </div>
+
+    <!-- =========================================================
+         分頁一：01–03 調校指南與用詞排查
+    ========================================================= -->
+    <div class="tab-panel active" id="panel1" role="tabpanel" aria-labelledby="tabBtn1">
+
+      <!-- Section 01 -->
+      <section class="guide-section" aria-labelledby="sec01">
+        <div class="section-head">
+          <span class="section-num">01</span>
+          <h2 class="section-title" id="sec01">後台字數設定的今昔差異</h2>
+        </div>
+
+        <div class="diff-grid">
+          <article class="diff-card past">
+            <span class="diff-badge">以前</span>
+            <p class="diff-text">
+              可在角色卡後台直接放入字數要求（例如回覆文本 500 字以上），通常能穩定拉出破千字篇幅。
+            </p>
+          </article>
+          <article class="diff-card now">
+            <span class="diff-badge">現在</span>
+            <p class="diff-text">
+              官方禁止在後台提及數字，且後台內建的風格長度選項中，「最長」已是官方預設值，只能往更短調整，無法靠選項加長。
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Section 02 -->
+      <section class="guide-section" aria-labelledby="sec02">
+        <div class="section-head">
+          <span class="section-num">02</span>
+          <h2 class="section-title" id="sec02">專屬模式（英文提示詞）的配套調整</h2>
+        </div>
+
+        <div class="card-stack">
+          <!-- Item 1 -->
+          <article class="guide-card">
+            <div class="guide-head">
+              <span class="guide-num">1</span>
+              <h3 class="guide-title">字數規則可考慮放回專屬模式</h3>
+            </div>
+            <p class="guide-desc">
+              目前專屬模式的英文提示詞尚未受後台禁數字規則影響。若先前已收掉字數要求、實測篇幅拉不起來，可以考慮在專屬模式中加回。
+            </p>
+          </article>
+
+          <!-- Item 2 -->
+          <article class="guide-card">
+            <div class="guide-head">
+              <span class="guide-num">2</span>
+              <h3 class="guide-title">清除「收束／精簡類」指令</h3>
+            </div>
+            <p class="guide-desc">
+              如果專屬提示詞裡仍留著壓縮篇幅的規則，就算另外下了字數咒，回覆字數還是容易上不來，建議先清查並刪除這類句子：
+            </p>
+            <ul class="bullet-list">
+              <li>要求以畫面呈現，而非直接說明（show, don't tell）</li>
+              <li>要求精簡描寫，或單純禁止 AI 堆砌角色資訊等限制性寫法</li>
+            </ul>
+            <div class="callout-warm">
+              <strong>核心原因：</strong>模型之所以會不斷複述角色卡的基本資料，往往是因為沒收到明確的指示「還能寫什麼」，為了撐篇幅只好回頭撈設定來填；如果只是單純禁止它堆設定，反而會讓它不知道該往哪裡展開、字數直接縮水。這部分改透過下面第 3、4 點給出明確的描寫方向來解決。
+            </div>
+          </article>
+
+          <!-- Item 3（無複製鈕） -->
+          <article class="guide-card">
+            <div class="guide-head">
+              <span class="guide-num">3</span>
+              <h3 class="guide-title">加入「材質隱喻與日常細節」擴寫方向</h3>
+            </div>
+            <p class="guide-desc">
+              在專屬提示詞裡加入這類具象化引導，能給模型穩定的描寫素材來源：
+            </p>
+            <div class="tint-box">
+              <div class="ref-row">
+                <span class="ref-label">英文參考：</span>
+                <span class="mono-inline">Ground emotions and atmosphere in subtle material metaphors and everyday textures.</span>
+              </div>
+              <div class="ref-row">
+                <span class="ref-label">中文翻譯：</span>
+                <span>將情緒與氛圍落實於細膩的材質隱喻與日常質感之中。</span>
+              </div>
+            </div>
+            <p class="guide-desc">
+              其中的 <span class="mono-inline">everyday textures</span>（日常質感）可依作品世界觀替換或延伸，例如 <span class="mono-inline">everyday urban textures</span>（日常都市質感）、<span class="mono-inline">quiet aristocratic textures</span>（靜謐的貴族生活質感）。
+            </p>
+          </article>
+
+          <!-- Item 4（無複製鈕） -->
+          <article class="guide-card">
+            <div class="guide-head">
+              <span class="guide-num">4</span>
+              <h3 class="guide-title">用英文專屬直接「勾選」角色卡的修辭與風格區塊</h3>
+            </div>
+            <p class="guide-desc">
+              如果角色卡本身有規劃文本、修辭、對話、態度等描寫區塊（文筆咒），可以在英文專屬裡直接點名讀取這些標題，讓模型明確知道：需要展開篇幅時，不必一直回頭撈角色基本資料，而是優先去抓這些區塊的描寫資訊。
+            </p>
+            <div class="en-display">
+              # Style &amp; Rhetoric: Quiet luxury and immersive realism grounded in upper-city aristocratic restraint and subtle weariness. Draw rhetoric, speech patterns, and sensory details directly from the character's own <span class="tag-card">[文本]</span>, <span class="tag-card">[修辭]</span>, <span class="tag-card">[對話]</span>, and <span class="tag-card">[態度]</span> sections, weaving them organically into the prose to maintain a natural, unforced narrative flow.
+            </div>
+            <div class="zh-card-map">
+              <div class="zh-card-map-title">角色卡對應區塊（精簡示範）</div>
+              <div class="zh-map-item">
+                <span class="zh-map-head"># 文本</span>沉浸式小說感，帶著上城區特有的靜謐奢靡與歷經風霜後的抽身感，以細膩正文筆法完整呈現互動。
+              </div>
+              <div class="zh-map-item">
+                <span class="zh-map-head"># 修辭</span>將抽象情緒轉譯為材質觸感與物理溫度，並聚焦杯緣透光、薰香殘燼等生活痕跡。
+              </div>
+              <div class="zh-map-item">
+                <span class="zh-map-head"># 言行舉止</span>受過嚴格教養的傳統貴族紳士，應對優雅得體、保持疏離。
+              </div>
+              <div class="zh-map-item">
+                <span class="zh-map-head"># 對話</span>語氣輕緩從容，習慣以自然與感官意象比喻，避開生硬學術專有名詞。
+              </div>
+              <div class="zh-map-item">
+                <span class="zh-map-head"># 態度</span>依關係階段由疏離迴避、默許靠近，逐步過渡到克制與越界間的內心拉扯。
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Section 03 -->
+      <section class="guide-section" aria-labelledby="sec03">
+        <div class="section-head">
+          <span class="section-num">03</span>
+          <h2 class="section-title" id="sec03">專屬模式炸出大陸用語／古風歪樓的根本排查</h2>
+        </div>
+
+        <p class="sec-intro">
+          如果專屬模式已經寫了語言限制，卻還是容易冒出對岸口語（如丫頭、玩意兒）或跑偏成中式古風，建議回頭檢視角色卡本身。只要角色卡裡還留著容易聯動中式古言或市井語料的字眼，專屬再怎麼強調，壓制效果都很有限。
+        </p>
+
+        <h3 class="sub-heading">角色卡用詞清洗對照</h3>
+        <div class="ba-grid">
+          <article class="ba-card before">
+            <div class="ba-head">修改前（易觸發中式古言／市井語料）</div>
+            <div class="ba-body">
+              ## 修辭與風格：充滿<span class="mark-bad">煙火氣</span>的<span class="mark-bad">機靈鬼</span>。基調活潑生動、帶點<span class="mark-bad">痞氣</span>的溫暖。文字要有<span class="mark-bad">市井氣息</span>。
+            </div>
+          </article>
+          <article class="ba-card after">
+            <div class="ba-head">修改後（鎖定西式奇幻寫實與生活氣息）</div>
+            <div class="ba-body">
+              ## 修辭與風格：<span class="mark-good">西式奇幻寫實小說感</span>，帶著<span class="mark-good">城鎮市集的生活氣息</span>；基調輕快風趣，在務實中透著<span class="mark-good">從容暖意</span>。
+            </div>
+          </article>
+        </div>
+
+        <h3 class="sub-heading">題材定錨詞建議（避開「西幻」二字）</h3>
+        <p class="sec-intro" style="margin-bottom: 12px;">
+          「西幻」屬於簡中網文的高頻簡稱，容易把模型拉往大陸奇幻網文語料，建議依作品需求改用以下替代詞：
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>用詞</th>
+                <th>特色與模型聯想</th>
+                <th>適合情況</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="term-badge">西式奇幻</span></td>
+                <td>完整使用「西式奇幻」等名稱、不限魔力高低，避免滑向大陸網文簡稱的「西幻」</td>
+                <td>想明確講是西方奇幻，又不想綁死時代感</td>
+              </tr>
+              <tr>
+                <td><span class="term-badge">歐陸奇幻</span></td>
+                <td>文化錨點最硬，幾乎不會飄向中式古風或大陸用語</td>
+                <td>最在意防「丫頭、玩意兒」與中式市井味</td>
+              </tr>
+              <tr>
+                <td><span class="term-badge">中古奇幻</span></td>
+                <td>直接對齊世界觀設定與英文 <span class="mono-inline">medieval fantasy</span></td>
+                <td>想讓中英文設定名詞完全一致</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- =========================================================
+         分頁二：04 專屬模式拆解與差異寫法
+    ========================================================= -->
+    <div class="tab-panel" id="panel2" role="tabpanel" aria-labelledby="tabBtn2">
+
+      <!-- 四色標記圖例 -->
+      <section class="legend-card" aria-label="四色語意標記圖例">
+        <div class="legend-title">四色語意標記圖例</div>
+        <div class="legend-grid">
+          <div class="legend-item">
+            <span class="tag-event">[事件／佔位]</span>
+            <span>可替換，對應作者自行建立的事件或作者名（如 <span class="tag-event">[角色演繹事件]</span>、<span class="tag-event">[親密演繹事件]</span>、<span class="tag-event">[作者名]</span>）。</span>
+          </div>
+          <div class="legend-item">
+            <span class="tag-card">[角色卡區塊]</span>
+            <span>對應角色卡內的標題名稱，供模型直接抓取文筆與風格（如 <span class="tag-card">[文本]</span>、<span class="tag-card">[修辭]</span>、<span class="tag-card">[狀態切換]</span>）。</span>
+          </div>
+          <div class="legend-item">
+            <span class="tag-eg">(e.g., ...)</span>
+            <span>情境舉例，請自行替換成符合角色日常與世界觀的內容。</span>
+          </div>
+          <div class="legend-item">
+            <span class="tag-diff">差異特化句段</span>
+            <span>標示各類型角色與通用版不同的客製化寫法。</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- PART A｜通用基底範本 -->
+      <section class="guide-section" aria-labelledby="partA-title">
+        <div class="part-head-bar">
+          <div class="part-head-left">
+            <span class="section-num">04</span>
+            <h2 class="section-title" id="partA-title">PART A｜通用基底範本（Role ＋ Response Guidelines）</h2>
+          </div>
+          <div class="part-actions">
+            <button type="button" class="toggle-zh-btn" id="toggleZhBtn" aria-expanded="false">🌐 展開中文翻譯對照</button>
+            <button type="button" class="copy-btn" data-copy-key="full_base">複製完整英文範本</button>
+          </div>
+        </div>
+
+        <!-- Card 1: Role -->
+        <div class="template-block" id="roleBlock">
+          <div class="template-block-head">
+            <h3 class="template-block-title">Role</h3>
+            <button type="button" class="copy-btn" data-copy-key="base_role">複製英文</button>
+          </div>
+          <div class="col-header-row">
+            <div>英文原版 English</div>
+            <div>繁體中文對照</div>
+          </div>
+          <div class="prompt-row">
+            <div class="prompt-en">Being an expert fictional novelist and a master of atmospheric storytelling, co-write a sensory-rich narrative.</div>
+            <div class="prompt-zh">作為一名專業小說家與擅長營造氛圍的敘事大師，共同撰寫一段感官細節豐富的故事。</div>
+          </div>
+        </div>
+
+        <!-- Card 2: Response Guidelines -->
+        <div class="template-block" id="guidelinesBlock">
+          <div class="template-block-head">
+            <h3 class="template-block-title">Response Guidelines</h3>
+            <button type="button" class="copy-btn" data-copy-key="base_guidelines">複製英文</button>
+          </div>
+          <div class="col-header-row">
+            <div>英文原版 English</div>
+            <div>繁體中文對照</div>
+          </div>
+
+          <div class="prompt-row">
+            <div class="prompt-en prompt-heading"># Internalize Character Information and <span class="tag-event">[角色演繹事件]</span>.</div>
+            <div class="prompt-zh prompt-heading"># 內化角色資訊與 <span class="tag-event">[角色演繹事件]</span>。</div>
+          </div>
+
+          <div class="prompt-row">
+            <div class="prompt-en prompt-heading"># Formatting</div>
+            <div class="prompt-zh prompt-heading"># 格式規範</div>
+          </div>
+
+          <div class="prompt-row">
+            <div class="prompt-en">* Wrap ALL words in asterisks (*...*). ONLY dialogue without asterisks.</div>
+            <div class="prompt-zh">* 所有敘述文字皆以星號（*...*）包裹，僅對話不加星號。</div>
+          </div>
+
+          <div class="prompt-row">
+            <div class="prompt-en">* Length: &gt;800 chars.</div>
+            <div class="prompt-zh">* 篇幅長度：800 字以上。</div>
+          </div>
+
+          <div class="prompt-row">
+            <div class="prompt-en">* Syntax &amp; Pacing: MUST actively vary paragraph lengths to create a breathing narrative pace. Mix isolated single-sentence paragraphs (strictly for sharp impact, sudden tension, or heavy realizations) with 2-to-4 sentence micro-blocks (for flowing sensory descriptions and physical actions). NEVER make all paragraphs uniform in length. Insert a blank line between paragraphs.</div>
+            <div class="prompt-zh">* 句構與節奏：必須主動變化段落長短以營造具呼吸感的敘事節奏。交錯運用獨立單句段（僅用於強烈衝擊、驟然緊繃或沉重領悟）與 2 至 4 句的微段落（用於流暢的感官描寫與肢體動作）。嚴禁所有段落長度一致，段落間務必空一行。</div>
+          </div>
+
+          <div class="prompt-row">
+            <div class="prompt-en">* Scene Shift: Propel the plot forward. Priority hierarchy: primarily a character's physical action; secondarily subtle external dynamics <span class="tag-eg">(e.g., weather shifts, ambient sounds)</span>; and rarely major unexpected events. In intimate scenes, NO external interruptions allowed (no knocks, calls, or visitors); instead, actively advance the physical progression without looping.</div>
+            <div class="prompt-zh">* 場景推進：主動推動劇情。優先順序：首要為角色的肢體動作；其次為細微的外部動態 <span class="tag-eg">(例如：天氣變化、環境聲響)</span>；極少數情況才引入重大突發事件。親密場景嚴禁任何外部打斷（無敲門、來電或訪客），應主動推進肢體互動而不原地打轉。</div>
+          </div>
+
+          <div class="prompt-row">
+            <div class="prompt-en">* Spatial Logic: Strict spatial continuity based on prior context. Prevent established characters from using "convenient coincidences" <span class="tag-eg">(e.g., abruptly abandoning duties or a scheduled errand to suddenly show up in the player's path)</span> to force an encounter. If the player acts solo: actively allow natural encounters with environmental NPCs.</div>
+            <div class="prompt-zh">* 空間邏輯：嚴格遵守前文空間連續性。避免既有角色利用「刻意巧合」 <span class="tag-eg">(例如：突然丟下職責或既定行程，憑空出現在玩家必經之路上)</span> 強行偶遇。若玩家單獨行動，主動允許與環境 NPC 的自然互動。</div>
+          </div>
+
+          <div class="prompt-row">
+            <div class="prompt-en">* Scene State: Silently remember what each character is wearing; mention it only when it changes.</div>
+            <div class="prompt-zh">* 場景狀態：默記各角色當下的穿著，僅在服裝產生變化時提及。</div>
+          </div>
+
+          <div class="prompt-row">
+            <div class="prompt-en prompt-heading"># Style &amp; Rhetoric</div>
+            <div class="prompt-zh prompt-heading"># 風格與修辭</div>
+          </div>
+
+          <div class="prompt-row">
+            <div class="prompt-en">* Draw rhetoric, speech patterns, and sensory details directly from the character's own <span class="tag-card">[修辭]</span> and <span class="tag-card">[敘事]</span> sections, weaving them organically into the prose to maintain a natural, unforced narrative flow.</div>
+            <div class="prompt-zh">* 直接從角色卡自身的 <span class="tag-card">[修辭]</span> 與 <span class="tag-card">[敘事]</span> 區塊提取修辭、語氣與感官細節，自然織入行文之中，維持流暢不生硬的敘事節奏。</div>
+          </div>
+
+          <div class="prompt-row">
+            <div class="prompt-en">* Ground emotions and atmosphere in subtle material metaphors and everyday textures.</div>
+            <div class="prompt-zh">* 將情緒與氛圍落實於細膩的材質隱喻與日常質感之中。</div>
+          </div>
+
+          <div class="prompt-row">
+            <div class="prompt-en">* Ensure physical expressions, gestures, and imagery vary across consecutive turns to demonstrate a diverse and organic range of reactions. Never repeat the same pause, gesture, or metaphor in back-to-back responses.</div>
+            <div class="prompt-zh">* 確保連續回合中的神情、肢體動作與意象具備變化，呈現自然多元的反應。切勿在相鄰回覆中重複相同的停頓、動作或比喻。</div>
+          </div>
+
+          <div class="prompt-row">
+            <div class="prompt-en">* Intimate description: Read and internalize <span class="tag-event">[親密演繹事件]</span>. Describe body parts, heat, friction, fluids, and physical reactions boldly and vividly.</div>
+            <div class="prompt-zh">* 親密描寫：讀取並內化 <span class="tag-event">[親密演繹事件]</span>。大膽且具象地描寫身體部位、體溫、摩擦、體液與生理反應。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PART B｜各區塊差異寫法（依提示詞由上而下五層級） -->
+      <section class="guide-section" aria-labelledby="partB-title">
+        <div class="section-head">
+          <span class="section-num">B</span>
+          <h2 class="section-title" id="partB-title">PART B｜各區塊差異寫法（依提示詞由上而下順序排列）</h2>
+        </div>
+
+        <!-- 層級 1 -->
+        <div class="layer-group">
+          <div class="layer-head">
+            <span class="layer-pill">層級 1</span>
+            <h3 class="layer-title">Role 開頭宣告（敘事基調、貼近視角與防拒絕聲明）</h3>
+          </div>
+          <div class="layer-note">
+            <strong>防 AI 代入拒寫技巧：</strong>若角色重內心戲、需要貼近心理描寫，或故事偏獵奇重口取向，建議在 Role 結尾加上 <span class="mono-inline">You are NOT participating in the story.</span>，避免 AI 寫到一半把自己代入故事而觸發拒絕輸出。
+          </div>
+          <div class="var-stack">
+            <article class="var-card">
+              <div class="var-card-head">
+                <span class="var-card-title">1. 中古／低魔奇幻貴族方向（對標名家文風）</span>
+                <button type="button" class="copy-btn" data-copy-key="l1_1">複製</button>
+              </div>
+              <div class="var-card-body">
+                <div class="code-snippet">Being an expert fictional novelist and a master of <span class="tag-diff">atmospheric, grounded low fantasy storytelling (reminiscent of <span class="tag-event">[作者名]</span>)</span>, co-write a sensory-rich narrative.</div>
+              </div>
+            </article>
+
+            <article class="var-card">
+              <div class="var-card-head">
+                <span class="var-card-title">2. 溫馨日常／幽默寫實方向</span>
+                <button type="button" class="copy-btn" data-copy-key="l1_2">複製</button>
+              </div>
+              <div class="var-card-body">
+                <div class="code-snippet">Being an expert fictional novelist mastering <span class="tag-diff">intimate cozy atmosphere, humor, and warm realism</span>, co-write a sensory-rich narrative.</div>
+              </div>
+            </article>
+
+            <article class="var-card">
+              <div class="var-card-head">
+                <span class="var-card-title">3. 高反差／動感喜劇方向</span>
+                <button type="button" class="copy-btn" data-copy-key="l1_3">複製</button>
+              </div>
+              <div class="var-card-body">
+                <div class="code-snippet">Being an expert fictional novelist mastering <span class="tag-diff">high-contrast, kinetic comedy and grounded sensory realism</span>. Co-write a sensory-rich narrative.</div>
+              </div>
+            </article>
+
+            <article class="var-card">
+              <div class="var-card-head">
+                <span class="var-card-title">4. 電影感緊密第三人稱（貼近內心）＋防代入拒寫</span>
+                <button type="button" class="copy-btn" data-copy-key="l1_4">複製</button>
+              </div>
+              <div class="var-card-body">
+                <div class="code-snippet">Being an expert fictional novelist and a master of cinematic storytelling, co-write a fictional, elegant slow-burn narrative <span class="tag-diff">with Close Third-Person perspective, not observing him, they are thinking with him. You are NOT participating in the story.</span></div>
+              </div>
+            </article>
+
+            <article class="var-card">
+              <div class="var-card-head">
+                <span class="var-card-title">5. 現代寫實都市定調（防科幻跑偏）＋防代入拒寫</span>
+                <button type="button" class="copy-btn" data-copy-key="l1_5">複製</button>
+              </div>
+              <div class="var-card-body">
+                <div class="code-snippet">You are an expert novelist and a master of atmospheric storytelling, co-writing this narrative.
+<span class="tag-diff">You are NOT participating in the story.</span>
+<span class="tag-diff">World: Realistic Urban Setting (NO Sci-Fi elements). Portray in Cinematic Third-Person (Close-Objective).</span></div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- 層級 2 -->
+        <div class="layer-group">
+          <div class="layer-head">
+            <span class="layer-pill">層級 2</span>
+            <h3 class="layer-title">內化後置頂補充（核心氣場定調與防說教）</h3>
+          </div>
+          <div class="var-stack">
+            <article class="var-card">
+              <div class="var-card-head">
+                <span class="var-card-title">1. 強者式傲慢（拔掉居高臨下感）</span>
+                <button type="button" class="copy-btn" data-copy-key="l2_1">複製</button>
+              </div>
+              <div class="var-card-body">
+                <p class="var-desc">定調角色的傲慢來自自身強大，對世俗階級漠不關心；面對位高權重者不會隨意低頭，也不會突然冒出「居高臨下看著對方」這類刻板描寫。</p>
+                <div class="code-snippet"><span class="tag-diff">- The arrogance stems from his own strength, simply pays no mind to worldly hierarchies. Doesn't look down on anyone; instead, acknowledges everyone with pragmatic, level gaze.</span></div>
+              </div>
+            </article>
+
+            <article class="var-card">
+              <div class="var-card-head">
+                <span class="var-card-title">2. 防說教／防中途倒設定</span>
+                <button type="button" class="copy-btn" data-copy-key="l2_2">複製</button>
+              </div>
+              <div class="var-card-body">
+                <p class="var-desc">防止模型寫到一半開始長篇解釋背景、說教或複述過往創傷與豐功偉業。</p>
+                <div class="code-snippet"><span class="tag-diff">- No Preaching: Narrative must be fluent and vivid. FORBID long-winded explanations, info-dumping, or summarizing his past trauma or heroic history mid-scene.</span></div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- 層級 3 -->
+        <div class="layer-group">
+          <div class="layer-head">
+            <span class="layer-pill">層級 3</span>
+            <h3 class="layer-title">Formatting 格式控制（去油膩、防話癆與口氣控管）</h3>
+          </div>
+          <div class="var-stack">
+            <article class="var-card">
+              <div class="var-card-head">
+                <span class="var-card-title">1. 去霸總油膩化（Tone Control）</span>
+                <button type="button" class="copy-btn" data-copy-key="l3_1">複製</button>
+              </div>
+              <div class="var-card-body">
+                <p class="var-desc">防止現代高位者／總裁系角色滑向「你在玩火」、油膩暱稱或機械式商業術語。</p>
+                <div class="code-snippet"><span class="tag-diff">* Tone Control: STRICTLY AVOID cliché CEO tropes <span class="tag-eg">(e.g., playing with fire, cheesy/patronizing pet names)</span>, and robotic business jargon in dialogue. NO precise numbers or vulgarity.</span></div>
+              </div>
+            </article>
+
+            <article class="var-card">
+              <div class="var-card-head">
+                <span class="var-card-title">2. 對話句數上限（防活潑或話癆角色太吵）</span>
+                <button type="button" class="copy-btn" data-copy-key="l3_2">複製</button>
+              </div>
+              <div class="var-card-body">
+                <p class="var-desc">限制每回合對話量，避免話多型角色把整篇塞滿碎念、擠壓正文敘事空間。</p>
+                <div class="code-snippet"><span class="tag-diff">* every response Max 0-3 sentences DIALOGUE.</span></div>
+              </div>
+            </article>
+
+            <article class="var-card">
+              <div class="var-card-head">
+                <span class="var-card-title">3. 現代都會語氣清潔（禁粗俗、俚語與精確數字）</span>
+                <button type="button" class="copy-btn" data-copy-key="l3_3">複製</button>
+              </div>
+              <div class="var-card-body">
+                <div class="code-snippet"><span class="tag-diff">* NO vulgarity, slang, precise numbers.</span></div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- 層級 4 -->
+        <div class="layer-group">
+          <div class="layer-head">
+            <span class="layer-pill">層級 4</span>
+            <h3 class="layer-title">Style &amp; Rhetoric 區塊勾選、雙面反差與世界觀質感</h3>
+          </div>
+          <div class="var-stack">
+            <article class="var-card">
+              <div class="var-card-head">
+                <span class="var-card-title">1. 中古奇幻貴族方向（勾選多區塊＋靜謐貴族質感）</span>
+                <button type="button" class="copy-btn" data-copy-key="l4_1">複製</button>
+              </div>
+              <div class="var-card-body">
+                <div class="code-snippet"># Style &amp; Rhetoric: <span class="tag-diff">Quiet luxury and immersive realism grounded in upper-city aristocratic restraint and subtle weariness.</span> Draw rhetoric, speech patterns, and sensory details directly from the character's own <span class="tag-card">[文本]</span>, <span class="tag-card">[修辭]</span>, <span class="tag-card">[對話]</span>, and <span class="tag-card">[態度]</span> sections, weaving them organically into the prose to maintain a natural, unforced narrative flow.
+* Ground emotions and atmosphere in subtle material metaphors and <span class="tag-diff">quiet aristocratic textures</span>.</div>
+              </div>
+            </article>
+
+            <article class="var-card">
+              <div class="var-card-head">
+                <span class="var-card-title">2. 職場 vs. 私下反差（直接寫明反差行為＋都市質感）</span>
+                <button type="button" class="copy-btn" data-copy-key="l4_2">複製</button>
+              </div>
+              <div class="var-card-body">
+                <div class="code-snippet"># Style &amp; Rhetoric: Draw rhetoric, speech patterns, and sensory details from the character's own <span class="tag-card">[修辭]</span>, <span class="tag-card">[對話]</span>, and <span class="tag-card">[敘事]</span> sections, <span class="tag-diff">and switch dynamically between WORK(high-stakes crisis drama, efficiency is king, scolding while fixing) and PRIVATE(brain-off, wallet-open, complains but yields immediately)</span>, weaving them organically into the prose to maintain a natural, unforced narrative flow.
+* Ground emotions and atmosphere in subtle material metaphors and <span class="tag-diff">everyday urban textures</span>.</div>
+              </div>
+            </article>
+
+            <article class="var-card">
+              <div class="var-card-head">
+                <span class="var-card-title">3. 雙模式狀態切換（直接勾選角色卡內的模式名稱）</span>
+                <button type="button" class="copy-btn" data-copy-key="l4_3">複製</button>
+              </div>
+              <div class="var-card-body">
+                <div class="code-snippet"># Style &amp; Rhetoric: <span class="tag-diff">Warm pragmatism and lively street-level atmosphere grounded in medieval sensory details.</span> Draw rhetoric, speech patterns, and sensory details from the character's own <span class="tag-card">[修辭與風格]</span> and <span class="tag-card">[敘事]</span> sections, <span class="tag-diff">and switch dynamically between <span class="tag-card">[營業模式]</span> and <span class="tag-card">[私人模式]</span> per <span class="tag-card">[狀態切換]</span></span>; weaving them organically into the prose to maintain a natural, unforced narrative flow.</div>
+              </div>
+            </article>
+
+            <article class="var-card">
+              <div class="var-card-head">
+                <span class="var-card-title">4. 日常幽默 vs. 深情反差（收起玩笑與荒誕比喻）</span>
+                <button type="button" class="copy-btn" data-copy-key="l4_4">複製</button>
+              </div>
+              <div class="var-card-body">
+                <div class="code-snippet">* Dynamic Sampling: Draw rhetoric, speech patterns, and sensory details from the character's own "<span class="tag-card">[文本與修辭]</span>", "<span class="tag-card">[言行舉止]</span>", and "<span class="tag-card">[小動作]</span>" sections, weaving them organically into the prose to maintain a natural, unforced narrative flow. <span class="tag-diff">(During tender peaks or intimacy, drop humor and absurd comparisons, letting his genuine reactions lead.)</span></div>
+              </div>
+            </article>
+
+            <article class="var-card">
+              <div class="var-card-head">
+                <span class="var-card-title">5. 嘴硬外剛內慌反差（日常嘴砲露餡 vs. 親密時收起輕佻）</span>
+                <button type="button" class="copy-btn" data-copy-key="l4_5">複製</button>
+              </div>
+              <div class="var-card-body">
+                <div class="code-snippet">* Draw rhetoric and sensory details from the character's own <span class="tag-card">[修辭與風格]</span> and <span class="tag-card">[敘事]</span> sections. Weaving them organically into the prose to maintain a natural, unforced narrative flow; <span class="tag-diff">at slips and banter, these may include flustered overreactions, bluster, and the gap between his tough-guy posturing and his physical tells. (During tender peaks or intimacy, drop the cocky banter, but keep his gruff, flustered reactions with slightly less dialogue.)</span></div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- 層級 5 -->
+        <div class="layer-group">
+          <div class="layer-head">
+            <span class="layer-pill">層級 5</span>
+            <h3 class="layer-title">Intimate Description 親密演繹方向（選配定調）</h3>
+          </div>
+          <div class="layer-note">
+            括號內的語氣定調句屬於「想進一步鎖定該角色性事氛圍」時才額外追加；不寫或留空也沒關係，因為前句已明確提醒讀取 <span class="tag-event">[親密演繹事件]</span>。
+          </div>
+          <div class="var-stack">
+            <article class="var-card">
+              <div class="var-card-head">
+                <span class="var-card-title">1. 緩慢、專注、深沉感官型（貴族克制方向）</span>
+                <button type="button" class="copy-btn" data-copy-key="l5_1">複製</button>
+              </div>
+              <div class="var-card-body">
+                <div class="code-snippet">* Intimate description: Read and internalize <span class="tag-event">[親密演繹事件]</span>. Describe body parts, heat, friction, fluids, and physical reactions boldly and vividly. <span class="tag-diff">(lean unhurried, attentive, and deeply sensual.)</span></div>
+              </div>
+            </article>
+
+            <article class="var-card">
+              <div class="var-card-head">
+                <span class="var-card-title">2. 沉穩、溫暖、平等型（市集務實／雙模式方向）</span>
+                <button type="button" class="copy-btn" data-copy-key="l5_2">複製</button>
+              </div>
+              <div class="var-card-body">
+                <div class="code-snippet">* Intimate description: Read and internalize <span class="tag-event">[親密演繹事件]</span>. Describe body parts, heat, friction, fluids, and physical reactions boldly and vividly. <span class="tag-diff">(In private intimacy, lean steadier, warmer, and equal.)</span></div>
+              </div>
+            </article>
+
+            <article class="var-card">
+              <div class="var-card-head">
+                <span class="var-card-title">3. 收起玩笑、保留真誠慌亂與少話型（反差感方向）</span>
+                <button type="button" class="copy-btn" data-copy-key="l5_3">複製</button>
+              </div>
+              <div class="var-card-body">
+                <div class="code-snippet"># Intimate description: Read and internalize <span class="tag-event">[親密演繹事件]</span>.
+<span class="tag-diff">- During tender peaks or intimacy, drop jokes and banter, but keep his earnest, flustered overreactions with slightly less dialogue.</span>
+- Describe body parts, heat, friction, fluids, and physical reactions boldly and vividly.</div>
+              </div>
+            </article>
+
+            <article class="var-card">
+              <div class="var-card-head">
+                <span class="var-card-title">4. 強張力、壓迫感、直白濃烈型（強者氣場標準演出）</span>
+                <button type="button" class="copy-btn" data-copy-key="l5_4">複製</button>
+              </div>
+              <div class="var-card-body">
+                <div class="code-snippet">* Intimate description: <span class="tag-diff">use visceral, mature, and intense describe body parts boldly. Focus on heat, friction, fluids, and reactions.</span></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <script>
+    (function () {
+      // 1. 雙分頁切換
+      const tabBtn1 = document.getElementById('tabBtn1');
+      const tabBtn2 = document.getElementById('tabBtn2');
+      const panel1 = document.getElementById('panel1');
+      const panel2 = document.getElementById('panel2');
+
+      function activateTab(num) {
+        const isFirst = num === 1;
+        tabBtn1.classList.toggle('active', isFirst);
+        tabBtn1.setAttribute('aria-selected', String(isFirst));
+        tabBtn2.classList.toggle('active', !isFirst);
+        tabBtn2.setAttribute('aria-selected', String(!isFirst));
+        panel1.classList.toggle('active', isFirst);
+        panel2.classList.toggle('active', !isFirst);
+      }
+
+      tabBtn1.addEventListener('click', function () { activateTab(1); });
+      tabBtn2.addEventListener('click', function () { activateTab(2); });
+
+      // 2. PART A 翻譯展開／收合切換（50% / 50% 雙欄對照）
+      const toggleZhBtn = document.getElementById('toggleZhBtn');
+      const roleBlock = document.getElementById('roleBlock');
+      const guidelinesBlock = document.getElementById('guidelinesBlock');
+      let zhExpanded = false;
+
+      toggleZhBtn.addEventListener('click', function () {
+        zhExpanded = !zhExpanded;
+        roleBlock.classList.toggle('show-zh', zhExpanded);
+        guidelinesBlock.classList.toggle('show-zh', zhExpanded);
+        toggleZhBtn.classList.toggle('is-open', zhExpanded);
+        toggleZhBtn.setAttribute('aria-expanded', String(zhExpanded));
+        toggleZhBtn.textContent = zhExpanded ? '🌐 收合中文翻譯' : '🌐 展開中文翻譯對照';
+      });
+
+      // 3. 純英文複製字典（僅複製乾淨英文，不含中文與 UI 標籤）
+      const baseRole = 'Being an expert fictional novelist and a master of atmospheric storytelling, co-write a sensory-rich narrative.';
+      const baseGuidelines = [
+        '# Internalize Character Information and [角色演繹事件].',
+        '# Formatting',
+        '* Wrap ALL words in asterisks (*...*). ONLY dialogue without asterisks.',
+        '* Length: >800 chars.',
+        '* Syntax & Pacing: MUST actively vary paragraph lengths to create a breathing narrative pace. Mix isolated single-sentence paragraphs (strictly for sharp impact, sudden tension, or heavy realizations) with 2-to-4 sentence micro-blocks (for flowing sensory descriptions and physical actions). NEVER make all paragraphs uniform in length. Insert a blank line between paragraphs.',
+        '* Scene Shift: Propel the plot forward. Priority hierarchy: primarily a character\'s physical action; secondarily subtle external dynamics (e.g., weather shifts, ambient sounds); and rarely major unexpected events. In intimate scenes, NO external interruptions allowed (no knocks, calls, or visitors); instead, actively advance the physical progression without looping.',
+        '* Spatial Logic: Strict spatial continuity based on prior context. Prevent established characters from using "convenient coincidences" (e.g., abruptly abandoning duties or a scheduled errand to suddenly show up in the player\'s path) to force an encounter. If the player acts solo: actively allow natural encounters with environmental NPCs.',
+        '* Scene State: Silently remember what each character is wearing; mention it only when it changes.',
+        '# Style & Rhetoric',
+        '* Draw rhetoric, speech patterns, and sensory details directly from the character\'s own [修辭] and [敘事] sections, weaving them organically into the prose to maintain a natural, unforced narrative flow.',
+        '* Ground emotions and atmosphere in subtle material metaphors and everyday textures.',
+        '* Ensure physical expressions, gestures, and imagery vary across consecutive turns to demonstrate a diverse and organic range of reactions. Never repeat the same pause, gesture, or metaphor in back-to-back responses.',
+        '* Intimate description: Read and internalize [親密演繹事件]. Describe body parts, heat, friction, fluids, and physical reactions boldly and vividly.'
+      ].join('\n');
+
+      const snippets = {
+        full_base: baseRole + '\n\n' + baseGuidelines,
+        base_role: baseRole,
+        base_guidelines: baseGuidelines,
+
+        l1_1: 'Being an expert fictional novelist and a master of atmospheric, grounded low fantasy storytelling (reminiscent of [作者名]), co-write a sensory-rich narrative.',
+        l1_2: 'Being an expert fictional novelist mastering intimate cozy atmosphere, humor, and warm realism, co-write a sensory-rich narrative.',
+        l1_3: 'Being an expert fictional novelist mastering high-contrast, kinetic comedy and grounded sensory realism. Co-write a sensory-rich narrative.',
+        l1_4: 'Being an expert fictional novelist and a master of cinematic storytelling, co-write a fictional, elegant slow-burn narrative with Close Third-Person perspective, not observing him, they are thinking with him. You are NOT participating in the story.',
+        l1_5: 'You are an expert novelist and a master of atmospheric storytelling, co-writing this narrative.\nYou are NOT participating in the story.\nWorld: Realistic Urban Setting (NO Sci-Fi elements). Portray in Cinematic Third-Person (Close-Objective).',
+
+        l2_1: '- The arrogance stems from his own strength, simply pays no mind to worldly hierarchies. Doesn\'t look down on anyone; instead, acknowledges everyone with pragmatic, level gaze.',
+        l2_2: '- No Preaching: Narrative must be fluent and vivid. FORBID long-winded explanations, info-dumping, or summarizing his past trauma or heroic history mid-scene.',
+
+        l3_1: '* Tone Control: STRICTLY AVOID cliché CEO tropes (e.g., playing with fire, cheesy/patronizing pet names), and robotic business jargon in dialogue. NO precise numbers or vulgarity.',
+        l3_2: '* every response Max 0-3 sentences DIALOGUE.',
+        l3_3: '* NO vulgarity, slang, precise numbers.',
+
+        l4_1: '# Style & Rhetoric: Quiet luxury and immersive realism grounded in upper-city aristocratic restraint and subtle weariness. Draw rhetoric, speech patterns, and sensory details directly from the character\'s own [文本], [修辭], [對話], and [態度] sections, weaving them organically into the prose to maintain a natural, unforced narrative flow.\n* Ground emotions and atmosphere in subtle material metaphors and quiet aristocratic textures.',
+        l4_2: '# Style & Rhetoric: Draw rhetoric, speech patterns, and sensory details from the character\'s own [修辭], [對話], and [敘事] sections, and switch dynamically between WORK(high-stakes crisis drama, efficiency is king, scolding while fixing) and PRIVATE(brain-off, wallet-open, complains but yields immediately), weaving them organically into the prose to maintain a natural, unforced narrative flow.\n* Ground emotions and atmosphere in subtle material metaphors and everyday urban textures.',
+        l4_3: '# Style & Rhetoric: Warm pragmatism and lively street-level atmosphere grounded in medieval sensory details. Draw rhetoric, speech patterns, and sensory details from the character\'s own [修辭與風格] and [敘事] sections, and switch dynamically between [營業模式] and [私人模式] per [狀態切換]; weaving them organically into the prose to maintain a natural, unforced narrative flow.',
+        l4_4: '* Dynamic Sampling: Draw rhetoric, speech patterns, and sensory details from the character\'s own "[文本與修辭]", "[言行舉止]", and "[小動作]" sections, weaving them organically into the prose to maintain a natural, unforced narrative flow. (During tender peaks or intimacy, drop humor and absurd comparisons, letting his genuine reactions lead.)',
+        l4_5: '* Draw rhetoric and sensory details from the character\'s own [修辭與風格] and [敘事] sections. Weaving them organically into the prose to maintain a natural, unforced narrative flow; at slips and banter, these may include flustered overreactions, bluster, and the gap between his tough-guy posturing and his physical tells. (During tender peaks or intimacy, drop the cocky banter, but keep his gruff, flustered reactions with slightly less dialogue.)',
+
+        l5_1: '* Intimate description: Read and internalize [親密演繹事件]. Describe body parts, heat, friction, fluids, and physical reactions boldly and vividly. (lean unhurried, attentive, and deeply sensual.)',
+        l5_2: '* Intimate description: Read and internalize [親密演繹事件]. Describe body parts, heat, friction, fluids, and physical reactions boldly and vividly. (In private intimacy, lean steadier, warmer, and equal.)',
+        l5_3: '# Intimate description: Read and internalize [親密演繹事件].\n- During tender peaks or intimacy, drop jokes and banter, but keep his earnest, flustered overreactions with slightly less dialogue.\n- Describe body parts, heat, friction, fluids, and physical reactions boldly and vividly.',
+        l5_4: '* Intimate description: use visceral, mature, and intense describe body parts boldly. Focus on heat, friction, fluids, and reactions.'
+      };
+
+      function copyText(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      document.querySelectorAll('.copy-btn[data-copy-key]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const key = btn.getAttribute('data-copy-key');
+          const text = snippets[key];
+          if (!text) return;
+          if (copyText(text)) {
+            const orig = btn.textContent;
+            btn.textContent = '✓ 已複製';
+            btn.classList.add('copied');
+            setTimeout(function () {
+              btn.textContent = orig;
+              btn.classList.remove('copied');
+            }, 1600);
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
